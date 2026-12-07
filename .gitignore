@@ -8,3 +8,7 @@ data/train/
 data/test/
 
 # Processed .npz files ARE tracked (data/*.npz)
+
+# Model weights (share via drive)
+models/*
+!models/.gitkeep
