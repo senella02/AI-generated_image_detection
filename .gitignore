@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Raw downloads / extracted images (not tracked)
+archive.zip
+data/train/
+data/test/
+
+# Processed .npz files ARE tracked (data/*.npz)
