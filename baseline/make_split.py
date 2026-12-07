@@ -6,7 +6,7 @@ Output keys: X_train, y_train, X_val, y_val, X_test, y_test
 Val = 10% of train, stratified by class, seed 42. Files are read in sorted
 order so the result is reproducible.
 
-Usage: python a_baseline/make_split.py
+Usage: python baseline/make_split.py
 """
 from pathlib import Path
 
