@@ -12,3 +12,6 @@ data/test/
 # Model weights (share via drive)
 models/*
 !models/.gitkeep
+
+# Local virtualenv
+.venv/

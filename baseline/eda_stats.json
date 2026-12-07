@@ -1,0 +1,193 @@
+{
+  "shape": [
+    32,
+    32,
+    3
+  ],
+  "dtype": "uint8",
+  "class_counts": {
+    "train": {
+      "REAL": 45000,
+      "FAKE": 45000
+    },
+    "val": {
+      "REAL": 5000,
+      "FAKE": 5000
+    },
+    "test": {
+      "REAL": 10000,
+      "FAKE": 10000
+    },
+    "subset20k": {
+      "REAL": 10000,
+      "FAKE": 10000
+    }
+  },
+  "channel_stats_train": {
+    "REAL": {
+      "mean": [
+        0.4912,
+        0.482,
+        0.4464
+      ],
+      "std": [
+        0.2451,
+        0.2427,
+        0.2607
+      ]
+    },
+    "FAKE": {
+      "mean": [
+        0.4529,
+        0.4437,
+        0.3892
+      ],
+      "std": [
+        0.228,
+        0.2303,
+        0.2681
+      ]
+    }
+  },
+  "radial_profile_train": {
+    "REAL": [
+      6.1381,
+      3.4539,
+      2.7225,
+      2.3362,
+      2.0665,
+      1.781,
+      1.6204,
+      1.4407,
+      1.2959,
+      1.1771,
+      1.0514,
+      0.9578,
+      0.8312,
+      0.7238,
+      0.6416,
+      0.5798,
+      0.5031
+    ],
+    "FAKE": [
+      6.0401,
+      3.401,
+      2.7196,
+      2.3521,
+      2.0961,
+      1.8246,
+      1.6768,
+      1.507,
+      1.3677,
+      1.2565,
+      1.1415,
+      1.0584,
+      0.95,
+      0.8599,
+      0.7865,
+      0.7258,
+      0.6431
+    ]
+  },
+  "raw_file_check": {
+    "REAL": {
+      "n_checked": 2000,
+      "format_mode_size": {
+        "JPEG/RGB/32x32": 2000
+      },
+      "n_distinct_quant_tables": 1,
+      "quant_table_top": [
+        [
+          "-1212494500349307389",
+          2000
+        ]
+      ],
+      "chroma_subsampling": {
+        "2": 2000
+      },
+      "file_bytes_mean": 919.7,
+      "file_bytes_std": 52.9
+    },
+    "FAKE": {
+      "n_checked": 2000,
+      "format_mode_size": {
+        "JPEG/RGB/32x32": 2000
+      },
+      "n_distinct_quant_tables": 1,
+      "quant_table_top": [
+        [
+          "-1212494500349307389",
+          2000
+        ]
+      ],
+      "chroma_subsampling": {
+        "2": 2000
+      },
+      "file_bytes_mean": 924.9,
+      "file_bytes_std": 65.3
+    },
+    "same_dominant_quant_table": true
+  },
+  "lowlevel_features": {
+    "mean_r": {
+      "REAL_mean": 0.4912,
+      "FAKE_mean": 0.45286,
+      "single_feature_AUC": 0.6056
+    },
+    "mean_g": {
+      "REAL_mean": 0.48197,
+      "FAKE_mean": 0.4437,
+      "single_feature_AUC": 0.6069
+    },
+    "mean_b": {
+      "REAL_mean": 0.44637,
+      "FAKE_mean": 0.38915,
+      "single_feature_AUC": 0.6168
+    },
+    "std_r": {
+      "REAL_mean": 0.20038,
+      "FAKE_mean": 0.2069,
+      "single_feature_AUC": 0.5419
+    },
+    "std_g": {
+      "REAL_mean": 0.19865,
+      "FAKE_mean": 0.20562,
+      "single_feature_AUC": 0.5427
+    },
+    "std_b": {
+      "REAL_mean": 0.20074,
+      "FAKE_mean": 0.20445,
+      "single_feature_AUC": 0.5161
+    },
+    "lap_var": {
+      "REAL_mean": 0.03618,
+      "FAKE_mean": 0.05938,
+      "single_feature_AUC": 0.7239
+    },
+    "hf_ratio": {
+      "REAL_mean": 0.08699,
+      "FAKE_mean": 0.11434,
+      "single_feature_AUC": 0.6591
+    },
+    "blockiness": {
+      "REAL_mean": 1.13359,
+      "FAKE_mean": 1.16124,
+      "single_feature_AUC": 0.533
+    }
+  },
+  "shortcut_probe": {
+    "features": [
+      "mean_r",
+      "mean_g",
+      "mean_b",
+      "std_r",
+      "std_g",
+      "std_b",
+      "lap_var",
+      "hf_ratio",
+      "blockiness"
+    ],
+    "logreg_test_acc": 0.7059,
+    "logreg_test_auc": 0.7761
+  }
+}
