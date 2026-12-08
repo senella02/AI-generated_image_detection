@@ -1,0 +1,5 @@
+exp,clean acc,othergen_a acc,othergen_b acc,Δ generator (a−clean),Δ real source (b−a),othergen_a AUC,othergen_b AUC
+resnet50_raw,98.39,88.14,53.32,-10.26,-34.82,0.9676,0.6022
+resnet50_aug,96.31,81.38,56.54,-14.93,-24.84,0.8995,0.5915
+resnet50_res,93.14,95.46,50.42,+2.32,-45.04,0.9920,0.5443
+resnet50_fft,87.42,92.12,50.34,+4.70,-41.78,0.9740,0.5559
