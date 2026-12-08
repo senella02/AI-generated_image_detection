@@ -1,113 +1,166 @@
-# CLIP zero-shot ของ Member D
+# CLIP Zero-Shot (Member D)
 
-รันจากโฟลเดอร์หลักของ repo ใช้แพ็กเกจใน requirements.txt ของทีม ตัวรันใช้ OpenCLIP รุ่น ViT-B/32 กับน้ำหนัก OpenAI และตรึงน้ำหนักตลอดการทดลอง
+Run all commands from the repository root using the packages in the team's `requirements.txt`.
+The implementation uses OpenCLIP ViT-B/32 with OpenAI pretrained weights, frozen throughout the experiment.
 
-## ลำดับการทำงาน
+## Workflow
 
-1. เลือก prompt บน raw validation ด้วยคำสั่ง select
-2. เก็บไฟล์ prompts.json ที่ได้ แล้วใช้ไฟล์เดิมตอน evaluate
-3. ประเมิน raw, res และ fft บน test ทั้ง 9 ชุด
-4. ส่ง CSV ทั้ง 27 ไฟล์ให้ B พร้อมเก็บ JSON กำกับสำหรับตรวจย้อนกลับ
+1. Select a prompt pair on raw validation images using `select`.
+2. Keep the resulting `prompts.json` and reuse it for evaluation.
+3. Evaluate raw, res, and fft inputs on all nine test sets.
+4. Share the 27 prediction CSVs with B and retain their JSON metadata for traceability.
 
-## เลือก prompt ครั้งเดียว
+## Select prompts once
 
 ```powershell
 python -m clip_zeroshot.run select
 ```
 
-ครั้งแรกโปรแกรมดาวน์โหลดน้ำหนักลง models/clip_cache จึงต้องเชื่อมต่ออินเทอร์เน็ต เตรียม data/cifake_split.npz ที่มี X_val และ y_val โปรแกรมอ่าน validation ครบ 10,000 ภาพ ใช้ภาพ raw ทดสอบข้อความสามคู่ที่กำหนดไว้ใน PAIRS ของ run.py แล้วเลือกคู่ที่ accuracy สูงสุดที่ threshold 0.5 หากเท่ากันใช้คู่แรกตามลำดับ
+The first run downloads pretrained weights to `models/clip_cache` and requires an internet connection.
+Prepare `data/cifake_split.npz` with `X_val` and `y_val`. The script evaluates all 10,000 raw validation
+images using the three prompt pairs defined in `PAIRS` in `run.py`. It selects the pair with the highest
+accuracy at threshold 0.5; ties are resolved by choosing the first pair in the list.
 
-ผลอยู่ใน clip_zeroshot/prompts.json มีข้อความทุกคู่ คะแนน validation คู่ที่เลือก รุ่นโมเดล ลายนิ้วมือ SHA256 ของน้ำหนักและชุดข้อมูล รวมถึงรุ่นไลบรารี โปรแกรมหยุดเมื่อไฟล์ config มีอยู่แล้ว เพื่อให้การเลือกครั้งใหม่ใช้ชื่อไฟล์แยกผ่าน --config
+The output, `clip_zeroshot/prompts.json`, records all candidate pairs, validation accuracies, the selected
+pair, model identity, SHA256 fingerprints of the weights and dataset, and library versions. The script
+stops if the configuration file already exists. Use a separate path with `--config` for a new selection.
 
-การเลือก prompt ใช้ label ของ validation ถือเป็นการเลือกวิธีบน validation ส่วนคำว่า zero-shot ในงานนี้หมายถึงใช้น้ำหนัก CLIP ที่ pretrain มาโดยตรึงไว้
+Prompt selection uses validation labels and is therefore a validation-based method selection step.
+Here, "zero-shot" means that the pretrained CLIP weights remain frozen; no CIFAKE weight training is performed.
 
-## ประเมิน test ทั้ง 9 ชุด
+## Evaluate all nine test sets
 
 ```powershell
 python -m clip_zeroshot.run evaluate
 ```
 
-เตรียม cifake_split.npz, test_jpeg_q90/q70/q50.npz, test_blur_s0.5/s1.0/s1.5.npz และ test_othergen_a/b.npz ใน data ทุกไฟล์ทดสอบใช้ X_test/y_test ภาพเป็น RGB uint8 ขนาด 32×32×3 และ label คือ REAL=0, FAKE=1
+Prepare these archives in `data/`:
 
-ลำดับของแต่ละภาพคือภาพ RGB ใน test file ที่เลือก ผ่าน fft_image หรือ residual_image สำหรับเงื่อนไขนั้น ตามด้วย processor ของน้ำหนัก OpenAI ที่ resize แบบ bicubic เป็น 224×224, center crop, ToTensor และ CLIP normalization จากนั้นเข้า image encoder ส่วน prompt เข้า text encoder โปรแกรมทำเวกเตอร์ให้ยาวหนึ่งหน่วย คำนวณ cosine similarity คูณ logit scale ของโมเดล แล้ว softmax สองคลาส คะแนนฝั่ง FAKE คือ y_score
+- `cifake_split.npz`
+- `test_jpeg_q90.npz`, `test_jpeg_q70.npz`, `test_jpeg_q50.npz`
+- `test_blur_s0.5.npz`, `test_blur_s1.0.npz`, `test_blur_s1.5.npz`
+- `test_othergen_a.npz`, `test_othergen_b.npz`
 
-ใช้ภาพ raw จากไฟล์ทดสอบเป็นต้นทางเสมอ เช่น ภาพจาก test_jpeg_q70.npz ผ่าน JPEG อยู่แล้ว ตัวรันจะเพิ่มเฉพาะเงื่อนไข raw/res/fft ตอนประเมิน การแปลงเป็น uint8 ของ res/fft ใช้ฟังก์ชันกลางใน preprocess ตามแผน v4
+Each test split uses `X_test` and `y_test`. Images must be RGB `uint8` arrays with shape `(N, 32, 32, 3)`;
+labels are REAL=0 and FAKE=1.
 
-ผลอยู่ใน results/clip/results/ ชื่อ clip_raw__clean.csv, clip_res__clean.csv, clip_fft__clean.csv และรูปแบบเดียวกันสำหรับอีก 8 test sets คอลัมน์คือ idx,y_true,y_score โดย idx เริ่มจาก 0 ตามลำดับใน test file และคง label เดิม คะแนน softmax สะท้อนความสัมพันธ์กับ prompt ที่เลือก จึงต้องตีความร่วมกับผลการประเมิน
+For each image, the script starts from the RGB image in the selected test archive and applies
+`fft_image` or `residual_image` when required by the input condition. It then uses the OpenAI checkpoint's
+processor: bicubic resize to 224x224, center crop, tensor conversion, and CLIP normalization. The image
+passes through the image encoder, while the prompts pass through the text encoder. The resulting
+embeddings are unit-normalized, compared using cosine similarity, multiplied by the model's logit scale,
+and converted into two-class softmax scores. The FAKE score is stored as `y_score`.
 
-แต่ละ CSV มี JSON ชื่อเดียวกันกำกับ SHA256 ของข้อมูล prompt config และโค้ด preprocessing พร้อมจำนวนภาพและรุ่นไลบรารี ตัวรันตรวจน้ำหนักกับ CIFAKE split ให้ตรงกับตอนเลือก prompt ก่อนประเมิน
+Always start from the images stored in the selected test archive. For example, images in
+`test_jpeg_q70.npz` have already undergone JPEG compression; evaluation only adds the raw/res/fft
+representation. The res/fft conversion to `uint8` uses the shared functions in `preprocess`, following plan v4.
 
-เมื่อรันครบ ตรวจทั้ง 27 CSV และสรุป metric ของ CLIP สำหรับ D ได้ด้วย
+Outputs are stored in `results/clip/results/`, with names such as `clip_raw__clean.csv`,
+`clip_res__clean.csv`, and `clip_fft__clean.csv`, following the same pattern for the other eight test sets.
+CSV columns are `idx,y_true,y_score`. The zero-based `idx` follows the row order in the source test archive,
+and labels are preserved. Softmax scores describe the match to the selected prompts and are not calibrated
+probabilities of image authenticity.
+
+Each CSV has a matching JSON file containing SHA256 fingerprints of the dataset, prompt configuration,
+and preprocessing code, together with the image count and library versions. Before evaluation, the script
+checks that the weights and CIFAKE split match those used for prompt selection.
+
+After evaluation, validate all 27 CSVs and summarize CLIP metrics with:
 
 ```powershell
 python -m clip_zeroshot.check_results
 ```
 
-ตัวตรวจอ่าน label จากไฟล์ต้นทาง เทียบ idx, y_true, จำนวนภาพ, ช่วงคะแนน และ SHA256 ของข้อมูลกับ config/โค้ด preprocessing ก่อนบันทึก results/clip/metrics.csv ซึ่งมี Accuracy, Precision, Recall, F1, AUC และจำนวน TN/FP/FN/TP ใช้ FAKE เป็น positive class และ threshold 0.5 ตัวตรวจรับเฉพาะผลเต็มชุดและ config ที่เลือกจาก validation ครบ 10,000 ภาพ
+The validator reads labels from the source archives and checks `idx`, `y_true`, image counts, score ranges,
+and SHA256 fingerprints against the data, configuration, and preprocessing code. It writes
+`results/clip/metrics.csv`, containing Accuracy, Precision, Recall, F1, ROC-AUC, and TN/FP/FN/TP counts.
+FAKE is the positive class, and classification uses threshold 0.5. The validator accepts only full test
+results with a configuration selected on all 10,000 validation images.
 
-สร้างกราฟเปรียบเทียบ Accuracy และ AUC จากตารางที่ตรวจแล้วได้ด้วย `python -m clip_zeroshot.plot_results` ผลอยู่ใน results/clip/figs/clip_comparison.png
+Create an Accuracy/AUC comparison plot from the validated metrics with
+`python -m clip_zeroshot.plot_results`. The output is `results/clip/figs/clip_comparison.png`.
 
-## รันทีละส่วนหรือรันต่อเมื่อหยุดกลางทาง
+## Run selected evaluations or resume interrupted work
 
 ```powershell
 python -m clip_zeroshot.run evaluate --sets clean --conditions raw res fft
 python -m clip_zeroshot.run evaluate --sets jpeg_q90 jpeg_q70 jpeg_q50 blur_s0.5 blur_s1.0 blur_s1.5 othergen_a othergen_b
 ```
 
-โปรแกรมหยุดเมื่อปลายทางของชุด/เงื่อนไขที่กำลังจะเขียนมี CSV หรือ JSON อยู่แล้ว ให้เลือกเฉพาะงานที่ยังเหลือผ่าน --sets และ --conditions เมื่อทดสอบวิธีใหม่ให้ใช้ --results กับโฟลเดอร์ใหม่ เก็บ config เดิมไว้เพื่อเทียบผลได้ถูกต้อง
+The script stops if a CSV or JSON already exists for the test-set/input combination it is about to write.
+Use `--sets` and `--conditions` to select only the remaining work. When testing a new method, use
+`--results` with a separate directory and retain the original configuration for comparison.
 
-## เครื่องที่ใช้และการทดสอบเบื้องต้น
+## Hardware and smoke checks
 
-ค่าเริ่มต้นคือ CPU, 4 threads, batch size 16 ปรับด้วย --threads และ --batch-size ได้ ถ้า torch ในเครื่องรองรับ CUDA ใช้ --device cuda ได้ การประเมินครบทุกภาพบน CPU อาจใช้เวลานาน
+Defaults are CPU, four threads, and batch size 16. Adjust these with `--threads` and `--batch-size`.
+Use `--device cuda` if the installed PyTorch build supports CUDA. Full evaluation on CPU can take a long time.
 
-เครื่องของ D มีชุดรัน CUDA แยกใน models/clip_gpu ใช้ PyTorch 2.6.0+cu124 และ torchvision 0.21.0+cu124 ร่วมกับแพ็กเกจของทีม ชุดนี้เป็น environment เฉพาะเครื่องและอยู่ในส่วนที่ Git ignore ผู้ใช้เครื่องอื่นเลือก environment ที่มีแพ็กเกจและ GPU รองรับของตนได้
+D's machine used a separate CUDA runtime in `models/clip_gpu`, with PyTorch `2.6.0+cu124`,
+torchvision `0.21.0+cu124`, and the team's other packages. This environment is machine-specific and
+Git-ignored. Other users can use their own environment with compatible packages and GPU support.
 
 ```powershell
 models/clip_gpu/Scripts/python.exe -m clip_zeroshot.run evaluate --device cuda --batch-size 32
 ```
 
-การเลือก prompt เต็มชุดของ D ใช้ CPU ส่วนการประเมิน test ใช้ GPU โดยตัวรันตรวจ SHA256 ของน้ำหนักให้ตรงกันก่อนเริ่มงาน
+D selected prompts on the full validation set using CPU and evaluated the test sets using GPU.
+The script verifies the weight SHA256 fingerprint before evaluation.
 
-ตรวจตัวรันด้วยภาพจริงจำนวนน้อยก่อน โดยเก็บ config และผลแยกไว้ใน models ซึ่ง repo ตั้งให้ Git ignore
+To check the pipeline on a small number of real dataset images, keep the smoke-check configuration and
+outputs separate under the Git-ignored `models/` directory:
 
 ```powershell
 python -m clip_zeroshot.run select --limit 16 --config models/clip_smoke/prompts.json --results models/clip_smoke/results
 python -m clip_zeroshot.run evaluate --limit 16 --config models/clip_smoke/prompts.json --results models/clip_smoke/results
 ```
 
-ตอน select แบบ --limit โปรแกรมเลือกภาพจากสองคลาสให้ใกล้เคียงกันด้วย seed 42 และบันทึก index ที่เลือก ตอน evaluate แบบ --limit โปรแกรมใช้ภาพตามลำดับแรกของแต่ละ test set เพื่อให้ idx ยังอ้างต้นทางได้ตรง
+During prompt selection with `--limit`, the script samples approximately equal numbers from the two classes
+using seed 42 and records the selected indices. During evaluation with `--limit`, it uses the first images
+in each test archive so that `idx` continues to refer to the original rows.
 
-ผลจาก --limit มี smoke_check=true ใน JSON ใช้ตรวจการทำงานของโปรแกรม ส่วนผลหลักต้องรันครบชุดด้วย config ที่เลือกบน validation ครบทุกภาพ ตัวรันแยกโหมด smoke check กับโหมดเต็มและตรวจให้ config ตรงโหมด
+Limited runs record `smoke_check=true` in their JSON metadata and are intended only to verify the pipeline.
+Main results must use every test image and a configuration selected on the complete validation set.
+The script separates smoke-check and full-run modes and checks that the configuration matches the mode.
 
-FFT และ residual อาจทำให้ภาพต่างจากข้อมูลที่ CLIP เคยเห็นมาก และการขยายภาพ 32×32 เพิ่มรายละเอียดต้นฉบับกลับมาไม่ได้ รายงานผลที่วัดได้จริงพร้อมข้อจำกัดเหล่านี้
+FFT and residual representations may differ substantially from the natural images CLIP was pretrained on.
+Upscaling a 32x32 image cannot recover missing original detail. Report the measured results together with
+these limitations.
 
-## ผลทดลองและอภิปรายผล
+## Results and discussion
 
-อ่านผลทั้งหมด ตารางเปรียบเทียบกับ SVM และอภิปรายผลที่ [results/clip/README.md](../results/clip/README.md)
-เก็บผลไว้ในส่วน results ของทีม ส่วนโฟลเดอร์นี้เก็บโค้ด วิธีใช้งาน และ prompts.json ที่ใช้เลือกวิธีทดลอง
+Read the full results, SVM comparison, and discussion in
+[`results/clip/README.md`](../results/clip/README.md).
+Outputs are grouped in the team's results directory. This model directory contains the code, run
+instructions, and `prompts.json` used to configure the experiment.
 
 ```text
-clip_zeroshot/               โค้ดและ prompt config
+clip_zeroshot/               Code and prompt configuration
 results/clip/
-  README.md                 ผลทดลอง อภิปรายผล และข้อจำกัด
-  metrics.csv               metrics ครบ 27 การประเมิน
-  results/                  27 prediction CSV + 27 metadata JSON
-  figs/                     กราฟเปรียบเทียบ raw/res/fft
-  compare/                  ตาราง metrics, ROC และที่มาของผล SVM ที่ใช้เทียบ
+  README.md                 Results, discussion, and limitations
+  metrics.csv               Metrics for all 27 evaluations
+  results/                  27 prediction CSVs + 27 metadata JSONs
+  figs/                     raw/res/fft comparison plot
+  compare/                  Metrics, ROC curves, and baseline provenance
 ```
 
-ตำแหน่งใหม่แทน results/clip_*__*.csv, clip_zeroshot/metrics.csv และ clip_zeroshot/figures/
-CSV และ metadata ถูกย้ายโดยไม่เปลี่ยนค่า คอลัมน์ ชื่อไฟล์ หรือ SHA256 ของเนื้อหา
-ผู้ที่ใช้สคริปต์รวมผลให้ชี้ input ไปที่ results/clip/results/; ชื่อ experiment ยังเป็น clip_raw, clip_res, clip_fft
-สคริปต์ resnet/make_tables.py บน main อ่าน CSV เฉพาะชั้นแรกของ --results ไม่ค้นโฟลเดอร์ย่อย
-จึงต้องส่ง --results results/clip/results เมื่อต้องการอ่าน D อย่างเดียว ส่วนรายงานรวมทุกโมเดลต้องรวบรวมจากแต่ละโฟลเดอร์โดยผู้ทำรายงานรวม
+These locations replace the old `results/clip_*__*.csv`, `clip_zeroshot/metrics.csv`, and
+`clip_zeroshot/figures/` paths. Prediction CSVs and metadata were moved without changing their values,
+columns, filenames, or content SHA256 fingerprints.
 
-เมื่อมีผล SVM จาก main อยู่ที่ results/svm/results/ แล้ว สร้างตารางและ ROC เปรียบเทียบซ้ำได้ด้วย
+Aggregation scripts should read predictions from `results/clip/results/`. Experiment names remain
+`clip_raw`, `clip_res`, and `clip_fft`. The version of `resnet/make_tables.py` inspected on main scans
+only CSVs directly inside its `--results` directory; it does not search subdirectories. Pass
+`--results results/clip/results` to read D's predictions alone. A combined team report must collect
+predictions from the model-specific directories.
+
+Once the SVM results from main are available in `results/svm/results/`, regenerate the comparison metrics
+and ROC curves with:
 
 ```powershell
 python -m clip_zeroshot.compare_svm
 ```
 
-คำสั่งนี้ตรวจ idx และ y_true ให้ตรงกันทุกแถวก่อนเทียบ CLIP raw กับ SVM residual
-พร้อมรายงาน SVM residual + augmentation เป็นบริบทเพิ่มเติม มี --svm-results สำหรับเปลี่ยนตำแหน่งผล baseline
-ไม่รัน inference หรือฝึกโมเดลใหม่
+This command checks that `idx` and `y_true` match on every row before comparing CLIP raw with SVM residual.
+It also reports the augmented residual SVM as robustness context. Use `--svm-results` to specify another
+baseline directory. The command summarizes existing predictions; it does not run inference or train models.
