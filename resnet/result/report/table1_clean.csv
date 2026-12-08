@@ -1,0 +1,16 @@
+model,condition,exp,accuracy,auc
+svm,aug,svm_fft_aug,,
+svm,aug,svm_res_aug,,
+svm,res,svm_res,,
+svm,fft,svm_fft,,
+resnet50,raw,resnet50_raw,0.98395,0.9987569949999999
+resnet50,aug,resnet50_aug,0.96315,0.9944613749999999
+resnet50,res,resnet50_res,0.9314,0.9813456399999999
+resnet50,fft,resnet50_fft,0.8742,0.94789173
+vit_b16,raw,vit_b16_raw,,
+vit_b16,aug,vit_b16_aug,,
+vit_b16,res,vit_b16_res,,
+vit_b16,fft,vit_b16_fft,,
+clip,raw,clip_raw,,
+clip,res,clip_res,,
+clip,fft,clip_fft,,

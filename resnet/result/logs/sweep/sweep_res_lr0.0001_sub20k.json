@@ -1,0 +1,66 @@
+{
+  "status": "done",
+  "config": {
+    "cond": "res",
+    "lr": 0.0001,
+    "epochs": 2,
+    "patience": 99,
+    "seed": 42,
+    "train_set": "sub20k",
+    "batch_size": 128,
+    "weight_decay": 0.05,
+    "weights": "IMAGENET1K_V2",
+    "num_workers": 2,
+    "data_dir": "/content/data",
+    "models_dir": "/content/repo/models",
+    "log_dir": "/content/drive/MyDrive/cifake/member_b/logs/sweep",
+    "run_name": "sweep_res_lr0.0001_sub20k",
+    "no_save": true,
+    "resume": false,
+    "device": null,
+    "no_amp": false,
+    "limit_train": null,
+    "limit_val": null,
+    "max_steps": null
+  },
+  "env": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "gpu": "Tesla T4"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2868583769752429,
+      "val_loss": 0.203795965989291,
+      "val_acc": 0.9191,
+      "val_auc": 0.9750305799999999,
+      "lr_end": 4.999999999999998e-05,
+      "train_sec": 63.881840229034424,
+      "img_per_sec": 312.57709434182055
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.11434041591695486,
+      "val_loss": 0.1923623355034377,
+      "val_acc": 0.9256,
+      "val_auc": 0.97749516,
+      "lr_end": 0.0,
+      "train_sec": 63.46479868888855,
+      "img_per_sec": 314.63110909537966
+    }
+  ],
+  "best": {
+    "epoch": 2,
+    "train_loss": 0.11434041591695486,
+    "val_loss": 0.1923623355034377,
+    "val_acc": 0.9256,
+    "val_auc": 0.97749516,
+    "lr_end": 0.0,
+    "train_sec": 63.46479868888855,
+    "img_per_sec": 314.63110909537966
+  }
+}
