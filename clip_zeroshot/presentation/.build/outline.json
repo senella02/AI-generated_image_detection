@@ -1,0 +1,207 @@
+[
+  {
+    "title": "CLIP ตรวจจับภาพ AI ได้แค่ไหน?",
+    "subtitle": "Preprocessing และผลทดลองด้วย CLIP zero-shot",
+    "section": "ปก",
+    "notes": [
+      "ภาพปกคือ REAL idx 891 ขยายจาก 32×32"
+    ],
+    "sources": [
+      "CIFAKE clean test"
+    ],
+    "canva": "พื้นซ้าย #143247 ภาพเต็มครึ่งขวา หัวข้อ 42 pt"
+  },
+  {
+    "title": "จาก CLIP สู่คำถามเรื่องภาพ AI",
+    "subtitle": "งานที่เกี่ยวข้องและคำถามที่เราทดลอง",
+    "section": "Literature",
+    "notes": [
+      "Radford และคณะเสนอการเรียนรู้จากภาพกับข้อความ ทำให้ระบุคลาสด้วยภาษาธรรมชาติได้",
+      "Ojha และคณะใช้เวกเตอร์ภาพของโมเดลภาพ–ภาษา ร่วมกับ nearest neighbour และ linear probe",
+      "งานของเราวัดการเปรียบเทียบภาพกับข้อความสองฝั่งโดยตรง และเปลี่ยนรูปแบบอินพุตเป็น raw, residual และ FFT"
+    ],
+    "sources": [
+      "https://proceedings.mlr.press/v139/radford21a.html",
+      "https://arxiv.org/abs/2302.10174"
+    ],
+    "canva": "สองคอลัมน์ความกว้างเท่ากัน วางคำถามวิจัยเต็มแถวล่าง"
+  },
+  {
+    "title": "Preprocessing เป็นขั้นตอนร่วมของทีม",
+    "subtitle": "D เตรียมฟังก์ชัน ภาพแปลง และชุดทดสอบให้แต่ละโมเดลใช้",
+    "section": "Preprocessing",
+    "notes": [
+      "FFT กับ residual ใช้สร้าง feature สำหรับ SVM และภาพ RGB สำหรับโมเดลอื่น",
+      "JPEG กับ blur ใช้สร้าง test แบบตายตัว และเป็น augmentation ของ A/B/C ตอนฝึก",
+      "CLIP มี raw/res/fft ส่วน SVM มี fft/res และรุ่น augmentation ของแต่ละแบบ"
+    ],
+    "sources": [
+      "preprocess/__init__.py",
+      "preprocess/README.md",
+      "AI_Image_Detection_Project_Plan_2.md §3"
+    ],
+    "canva": "ซ้ายเป็นแผนภาพสองเส้นทาง ขวาเป็นตารางว่าแต่ละโมเดลใช้เงื่อนไขใด"
+  },
+  {
+    "title": "FFT สรุปร่องรอยตามความถี่ของภาพ",
+    "subtitle": "คำนวณแยกช่องสี แล้วใช้ภาพ spectrum หรือ radial profile",
+    "section": "Preprocessing / FFT",
+    "notes": [
+      "รูปด้านซ้ายเป็นภาพต้นฉบับเดียวกับภาพ spectrum ด้านข้าง",
+      "fft_radial เฉลี่ย log magnitude ข้ามช่องสีและตามวงรัศมี ได้ 23 ค่า",
+      "วงรัศมีเกิน 16 ครอบคลุมบางทิศบริเวณมุม spectrum และการเฉลี่ยทำให้ข้อมูลทิศทางหายไป",
+      "ภาพ spectrum ใช้สเกลคงที่ตลอดทุก split ตาม README"
+    ],
+    "sources": [
+      "preprocess/__init__.py spectrum, fft_image, fft_radial",
+      "data/cifake_split.npz clean idx 891"
+    ],
+    "canva": "ภาพต้นฉบับกับ spectrum ด้านซ้าย วางกราฟเส้นด้านล่าง และคำอธิบายด้านขวา"
+  },
+  {
+    "title": "Residual เน้นความต่างระหว่างพิกเซลข้างเคียง",
+    "subtitle": "ใช้ Laplacian แบบคงที่ แยกช่อง R, G และ B",
+    "section": "Preprocessing / Residual",
+    "notes": [
+      "แผนที่ residual เก็บเครื่องหมายบวกและลบก่อนแปลงเป็นภาพ",
+      "residual_image ใช้ round((r+1020)/8) จึงมี residual ศูนย์เป็นเทา 128",
+      "residual_stats ให้ mean absolute, standard deviation และ percentile 90 ของค่าสัมบูรณ์ต่อช่องสี รวม 9 ค่า",
+      "ตัวกรองตอบสนองต่อขอบวัตถุด้วย จึงต้องระวังการอธิบายว่าสัญญาณทั้งหมดเป็น noise"
+    ],
+    "sources": [
+      "preprocess/__init__.py noise_residual, residual_image, residual_stats",
+      "data/cifake_split.npz clean idx 891"
+    ],
+    "canva": "วางภาพก่อนหลังคู่กันทางซ้าย ด้านขวาเป็น kernel และรายการสถิติ"
+  },
+  {
+    "title": "JPEG และ blur ใช้ทดสอบความทนทาน",
+    "subtitle": "ทุกภาพตัวอย่างมาจากต้นฉบับเดียวกัน และแปลงก่อน resize",
+    "section": "Preprocessing / JPEG และ blur",
+    "notes": [
+      "สร้าง JPEG quality 90/70/50 และ blur sigma 0.5/1.0/1.5 จาก clean test ต้นฉบับในแต่ละรอบ",
+      "ชุดทดสอบตายตัวเก็บภาพลำดับเดิมและ label เดิม ครบ 20,000 ภาพต่อไฟล์",
+      "RandomJpegBlur สำหรับฝึกของ A/B/C สุ่ม JPEG 50–95 และ blur 0–1.5 อย่างละโอกาส 0.5 ส่วน CLIP ใช้ test แบบตายตัว"
+    ],
+    "sources": [
+      "preprocess/__init__.py jpeg, blur, RandomJpegBlur",
+      "preprocess/run.py all-test"
+    ],
+    "canva": "ใช้กริดสี่คอลัมน์สองแถว แถวบน JPEG แถวล่าง blur แสดงพารามิเตอร์ใต้ภาพ"
+  },
+  {
+    "title": "CLIP เปรียบเทียบภาพกับข้อความสองฝั่ง",
+    "subtitle": "ViT-B/32 น้ำหนัก OpenAI และตรึงน้ำหนักตลอดการทดลอง",
+    "section": "Model / CLIP",
+    "notes": [
+      "ภาพ raw/res/fft ผ่าน resize 224×224 แบบ bicubic และ normalization ของ CLIP ก่อนเข้า image encoder",
+      "ข้อความ REAL และ FAKE ผ่าน tokenizer และ text encoder",
+      "normalize เวกเตอร์ให้ยาวหนึ่งหน่วย แล้วคำนวณ cosine similarity คูณ logit scale และ softmax สองฝั่ง",
+      "เก็บค่าฝั่ง FAKE เป็น y_score และตัดสินที่ threshold 0.5"
+    ],
+    "sources": [
+      "https://proceedings.mlr.press/v139/radford21a.html",
+      "clip_zeroshot/run.py scores"
+    ],
+    "canva": "วาดเส้นทางภาพและข้อความสองแถว แล้วเชื่อมเข้าการเทียบความคล้ายและคะแนน"
+  },
+  {
+    "title": "เลือก prompt จาก validation ก่อนประเมิน test",
+    "subtitle": "ใช้ raw validation 10,000 ภาพ แล้วล็อกข้อความคู่เดียวกับทุกเงื่อนไข",
+    "section": "Experiment / Protocol",
+    "notes": [
+      "ลอง prompt สามคู่ เกณฑ์เลือกคือ accuracy ที่ threshold 0.5 หากเสมอใช้คู่แรกตามลำดับในโค้ด",
+      "คู่ที่เลือกได้ accuracy 54.47% บน validation",
+      "ข้อความคู่ที่สามคือ a natural photograph of an object และ a synthetic image of an object",
+      "ประเมิน 3 เงื่อนไข × 9 test sets เป็น 27 CSV รวม 450,000 คำทำนาย"
+    ],
+    "sources": [
+      "clip_zeroshot/prompts.json",
+      "clip_zeroshot/run.py select/evaluate"
+    ],
+    "canva": "ซ้ายเป็นกราฟ validation สามคู่ ขวาแสดงคู่ข้อความที่เลือกและจำนวนการทดลอง"
+  },
+  {
+    "title": "CLIP raw ตรวจพบ FAKE เพียง 14.42%",
+    "subtitle": "ผล clean test 20,000 ภาพ ที่ threshold 0.5 และ FAKE เป็น positive class",
+    "section": "Results / Clean test",
+    "notes": [
+      "Accuracy ของ raw สูงกว่าอีกสองแบบ แต่ตรวจพบภาพ FAKE เพียง 1,442 จาก 10,000 ภาพ",
+      "raw มี FN 8,558 และ FP 570 บน clean test",
+      "res และ fft ทาย FAKE เกือบทุกภาพ จึงมี recall และ F1 สูงควบคู่กับ false positive สูง",
+      "รายงานทุก metric ร่วมกันเพื่ออธิบายพฤติกรรมของโมเดล"
+    ],
+    "sources": [
+      "clip_zeroshot/metrics.csv rows clean",
+      "results/clip_*__clean.csv"
+    ],
+    "canva": "ใช้ตาราง metric เต็มความกว้าง และวางข้อสังเกตสองฝั่งใต้ตาราง"
+  },
+  {
+    "title": "AUC บน JPEG และ blur",
+    "subtitle": "แสดงทุกเงื่อนไขบนชุดทดสอบที่เสื่อมคุณภาพ ชุดละ 20,000 ภาพ",
+    "section": "Results / Robustness",
+    "notes": [
+      "แกนตั้งเป็น AUC ช่วง 0 ถึง 1 ทั้งสองกราฟ",
+      "JPEG Q50 ทำให้ AUC ของ raw ลดเหลือ 0.5493 ส่วน clean อยู่ที่ 0.6018",
+      "blur sigma 1.0 ให้ accuracy ของ raw 55.90% แต่ AUC 0.6005 ใกล้ clean แสดงว่า accuracy กับการจัดอันดับคะแนนเปลี่ยนได้ต่างกัน",
+      "สรุปเฉพาะ CLIP ในการตั้งค่านี้ และใช้การเปรียบเทียบกับโมเดลอื่นในตารางรวมของทีมภายหลัง"
+    ],
+    "sources": [
+      "clip_zeroshot/metrics.csv rows jpeg_* and blur_*"
+    ],
+    "canva": "วางกราฟเส้นคู่กัน ใช้สีเงื่อนไขเดียวกันและแกน AUC เท่ากัน"
+  },
+  {
+    "title": "ผล OtherGen เปลี่ยนมากเมื่อเปลี่ยนชุด REAL",
+    "subtitle": "สองชุดใช้ภาพ FAKE เดียวกัน และมี REAL/FAKE อย่างละ 2,500 ภาพ",
+    "section": "Results / Generalization",
+    "notes": [
+      "ตรวจ array แล้วว่าภาพ FAKE ของ OtherGen A และ B เหมือนกันตามลำดับ",
+      "raw มี accuracy 75.12% บน A และ 51.42% บน B",
+      "FAKE recall ของ raw เท่ากัน 55.96% ส่วน REAL ที่ทายเป็น FAKE เพิ่มจาก 143 เป็น 1,328 ภาพ",
+      "ความต่างระหว่างสองชุดในการทดลองนี้อยู่ฝั่ง REAL จึงต้องวิเคราะห์แหล่งภาพจริงประกอบการอ้าง generalization"
+    ],
+    "sources": [
+      "clip_zeroshot/metrics.csv rows othergen_a/b",
+      "data/test_othergen_a.npz",
+      "data/test_othergen_b.npz"
+    ],
+    "canva": "กราฟแท่งกลุ่มด้านซ้าย ด้านขวาแยกสองประเด็นเรื่อง FAKE กับ REAL"
+  },
+  {
+    "title": "ตัวอย่างคำทำนายของ CLIP raw",
+    "subtitle": "ตัวอย่างเบื้องต้นจาก clean test เลือกด้วย seed 42 ภายในกลุ่ม FAKE",
+    "section": "Analysis / ตัวอย่างภาพ",
+    "notes": [
+      "ภาพซ้ายสุ่มจาก FAKE ที่ CLIP raw ทายถูก ภาพขวาสุ่มจาก FAKE ที่ทายผิด",
+      "ทั้งสองภาพมีคำตอบจริงเป็น FAKE คะแนนแสดง softmax ฝั่ง FAKE ที่ threshold 0.5",
+      "เมื่อได้ CSV ของ A ให้เลือกภาพใหม่จากกลุ่ม CLIP ถูก/SVM ผิด และกลุ่มที่พลาดตามเกณฑ์แผน v4 แล้วเติมคำทำนายของ SVM",
+      "รูปแบบสองคอลัมน์นี้เป็นตัวอย่างการวางภาพสำหรับ analysis ส่วนเปรียบเทียบ baseline ยังต้องเติม"
+    ],
+    "sources": [
+      "results/clip_raw__clean.csv",
+      "data/cifake_split.npz",
+      "AI_Image_Detection_Project_Plan_2.md §5"
+    ],
+    "canva": "สองภาพขนาดเท่ากัน แสดง idx เฉลย คำทำนาย และคะแนนใต้ภาพทั้งคู่"
+  },
+  {
+    "title": "ข้อค้นพบและขอบเขตของผลทดลอง",
+    "subtitle": "CLIP ViT-B/32 น้ำหนัก OpenAI พร้อม prompt ที่เลือกจาก raw validation",
+    "section": "Analysis / ข้อจำกัด",
+    "notes": [
+      "raw ให้ผลดีที่สุดในสามเงื่อนไขบน clean test แต่ยังมี FAKE recall ต่ำ",
+      "res/fft ให้ accuracy ใกล้ 50% และมีพฤติกรรมทาย FAKE เกือบทั้งหมด",
+      "ผล OtherGen แสดงว่าต้องพิจารณาทั้งฝั่งภาพสร้างและฝั่งภาพจริง",
+      "ภาพเล็กและความต่างจากข้อมูล pretraining เป็นสมมติฐานอธิบายผล ต้องทดสอบเพิ่มเติมเพื่อระบุสาเหตุ",
+      "นำผล CLIP ไปเทียบ baseline/CNN/ViT ในตารางของทีม และรายงานการเลือก prompt กับ threshold 0.5 ให้ครบ"
+    ],
+    "sources": [
+      "clip_zeroshot/metrics.csv",
+      "clip_zeroshot/prompts.json",
+      "preprocess/README.md"
+    ],
+    "canva": "ใช้หัวข้อสั้นสามคอลัมน์และแถวข้อจำกัดด้านล่าง วางรายละเอียดไว้ในโน้ต"
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "conversion": "chart_data_snapshot",
+  "converted_chart_count": 1,
+  "converted_charts": [
+    {
+      "chart_part": "ppt/slides/charts/chart1.xml",
+      "owner_slide": 4,
+      "point_count": 23,
+      "series_count": 1,
+      "source_note": "CIFAKE X_test[891], FFT radial profile from preprocess. 23 bins, float values in .build/assets.json. Values rounded to 12 significant digits for chart storage.",
+      "workbook_part": "ppt/embeddings/chart-data-snapshot-001.xlsx"
+    }
+  ],
+  "detected_chart_owner_slides": [
+    4,
+    8,
+    10,
+    11
+  ],
+  "experimental": true,
+  "input_sha256": "d9f5f74d9b6f19f5af5bbb52f5435a002958367c817976d42ace37798948ba4c",
+  "new_formulas_describe_snapshot_only": true,
+  "output_bytes": 169486,
+  "output_sha256": "7ce96ebd9ed2d8926d5cb59bb5f85d61e59d8747b3b014e643760dd8b3d818a4",
+  "portable_chart_validation_passed": true,
+  "portable_validated_owner_slides": [
+    4,
+    8,
+    10,
+    11
+  ],
+  "preserved_existing_workbook_chart_count": 4,
+  "preserved_existing_workbook_charts": [
+    {
+      "chart_part": "ppt/slides/charts/chart2.xml",
+      "owner_slide": 8
+    },
+    {
+      "chart_part": "ppt/slides/charts/chart3.xml",
+      "owner_slide": 10
+    },
+    {
+      "chart_part": "ppt/slides/charts/chart4.xml",
+      "owner_slide": 10
+    },
+    {
+      "chart_part": "ppt/slides/charts/chart5.xml",
+      "owner_slide": 11
+    }
+  ],
+  "schema_version": "experimental.literal-chart-workbook-snapshot.v1",
+  "source_formula_required_slides": [],
+  "source_formulas_preserved": false,
+  "source_workbook_preserved": false,
+  "source_workbook_required_slides": []
+}

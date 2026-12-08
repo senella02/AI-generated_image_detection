@@ -1,0 +1,15 @@
+{
+  "dataset_sha256": "cca40a6ea3242b879937a77d22d7fb0cb0a1eda07f244ea40c2bc13b54335e70",
+  "prompt_config_sha256": "553f71677a6338840235f7c563b55cc242e31b0340ba4f5c1f79ffc17cd17c18",
+  "condition": "res",
+  "preprocessing_sha256": "14b1718797b32d9a3b927f396e75061fe563a006164cea379fb9a8384e02cdc2",
+  "n": 20000,
+  "smoke_check": false,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "open_clip_torch": "4.2.2",
+    "numpy": "1.26.4",
+    "Pillow": "10.1.0",
+    "scipy": "1.17.1"
+  }
+}

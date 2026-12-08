@@ -1,0 +1,463 @@
+คู่มือใช้สไลด์ตัวอย่าง Member D ใน Canva
+
+ไฟล์เป็นตัวอย่างแบบขยาย 13 หน้า เลือกยุบรวมให้เข้ากับจำนวนสไลด์ของทีมได้
+ภาพตัวอย่างแต่ละหน้าอยู่ใน previews และภาพประกอบแยกอยู่ใน assets
+สัดส่วน 16:9 ขนาดไฟล์ต้นทาง 1280×720
+ฟอนต์ในตัวอย่างเป็น Tahoma หัวข้อ 30 pt เนื้อหาโดยมาก 18–23 pt
+สีหัวข้อ #143247 พื้น #FAFCFD raw #147D76 res #C37143 fft #77609B
+เมื่อนำไปจัดใหม่ ให้เทียบภาพตัวอย่างและปรับขนาดตามฟอนต์ที่เลือกเพื่อให้ข้อความพอดี
+
+การนำไปใช้ในสไลด์ทีม
+หน้า 2 ใช้กับ literature ของ D
+หน้า 3–6 ใช้เลือกเนื้อหาสำหรับ preprocessing ของทีม
+หน้า 7–8 ใช้อธิบาย CLIP และการทดลอง
+หน้า 9–11 เป็นผลเฉพาะ CLIP ส่งตัวเลขให้ B รวมกับโมเดลอื่นได้
+หน้า 12 เป็นตัวอย่างเบื้องต้น รอ CSV ของ A เพื่อเลือกและเปรียบเทียบกับ SVM ตามแผน v4
+หน้า 13 ใช้สรุปข้อค้นพบและข้อจำกัด
+
+หน้า 1  CLIP ตรวจจับภาพ AI ได้แค่ไหน?
+Preprocessing และผลทดลองด้วย CLIP zero-shot
+
+แนวทางจัดหน้า
+พื้นซ้าย #143247 ภาพเต็มครึ่งขวา หัวข้อ 42 pt
+
+แนวทางพูด
+ภาพปกคือ REAL idx 891 ขยายจาก 32×32
+
+แหล่งข้อมูล
+CIFAKE clean test
+
+
+หน้า 2  จาก CLIP สู่คำถามเรื่องภาพ AI
+งานที่เกี่ยวข้องและคำถามที่เราทดลอง
+
+แนวทางจัดหน้า
+สองคอลัมน์ความกว้างเท่ากัน วางคำถามวิจัยเต็มแถวล่าง
+
+แนวทางพูด
+Radford และคณะเสนอการเรียนรู้จากภาพกับข้อความ ทำให้ระบุคลาสด้วยภาษาธรรมชาติได้
+Ojha และคณะใช้เวกเตอร์ภาพของโมเดลภาพ–ภาษา ร่วมกับ nearest neighbour และ linear probe
+งานของเราวัดการเปรียบเทียบภาพกับข้อความสองฝั่งโดยตรง และเปลี่ยนรูปแบบอินพุตเป็น raw, residual และ FFT
+
+แหล่งข้อมูล
+https://proceedings.mlr.press/v139/radford21a.html
+https://arxiv.org/abs/2302.10174
+
+
+หน้า 3  Preprocessing เป็นขั้นตอนร่วมของทีม
+D เตรียมฟังก์ชัน ภาพแปลง และชุดทดสอบให้แต่ละโมเดลใช้
+
+แนวทางจัดหน้า
+ซ้ายเป็นแผนภาพสองเส้นทาง ขวาเป็นตารางว่าแต่ละโมเดลใช้เงื่อนไขใด
+
+แนวทางพูด
+FFT กับ residual ใช้สร้าง feature สำหรับ SVM และภาพ RGB สำหรับโมเดลอื่น
+JPEG กับ blur ใช้สร้าง test แบบตายตัว และเป็น augmentation ของ A/B/C ตอนฝึก
+CLIP มี raw/res/fft ส่วน SVM มี fft/res และรุ่น augmentation ของแต่ละแบบ
+
+แหล่งข้อมูล
+preprocess/__init__.py
+preprocess/README.md
+AI_Image_Detection_Project_Plan_2.md §3
+
+
+หน้า 4  FFT สรุปร่องรอยตามความถี่ของภาพ
+คำนวณแยกช่องสี แล้วใช้ภาพ spectrum หรือ radial profile
+
+แนวทางจัดหน้า
+ภาพต้นฉบับกับ spectrum ด้านซ้าย วางกราฟเส้นด้านล่าง และคำอธิบายด้านขวา
+
+แนวทางพูด
+รูปด้านซ้ายเป็นภาพต้นฉบับเดียวกับภาพ spectrum ด้านข้าง
+fft_radial เฉลี่ย log magnitude ข้ามช่องสีและตามวงรัศมี ได้ 23 ค่า
+วงรัศมีเกิน 16 ครอบคลุมบางทิศบริเวณมุม spectrum และการเฉลี่ยทำให้ข้อมูลทิศทางหายไป
+ภาพ spectrum ใช้สเกลคงที่ตลอดทุก split ตาม README
+
+แหล่งข้อมูล
+preprocess/__init__.py spectrum, fft_image, fft_radial
+data/cifake_split.npz clean idx 891
+
+
+หน้า 5  Residual เน้นความต่างระหว่างพิกเซลข้างเคียง
+ใช้ Laplacian แบบคงที่ แยกช่อง R, G และ B
+
+แนวทางจัดหน้า
+วางภาพก่อนหลังคู่กันทางซ้าย ด้านขวาเป็น kernel และรายการสถิติ
+
+แนวทางพูด
+แผนที่ residual เก็บเครื่องหมายบวกและลบก่อนแปลงเป็นภาพ
+residual_image ใช้ round((r+1020)/8) จึงมี residual ศูนย์เป็นเทา 128
+residual_stats ให้ mean absolute, standard deviation และ percentile 90 ของค่าสัมบูรณ์ต่อช่องสี รวม 9 ค่า
+ตัวกรองตอบสนองต่อขอบวัตถุด้วย จึงต้องระวังการอธิบายว่าสัญญาณทั้งหมดเป็น noise
+
+แหล่งข้อมูล
+preprocess/__init__.py noise_residual, residual_image, residual_stats
+data/cifake_split.npz clean idx 891
+
+
+หน้า 6  JPEG และ blur ใช้ทดสอบความทนทาน
+ทุกภาพตัวอย่างมาจากต้นฉบับเดียวกัน และแปลงก่อน resize
+
+แนวทางจัดหน้า
+ใช้กริดสี่คอลัมน์สองแถว แถวบน JPEG แถวล่าง blur แสดงพารามิเตอร์ใต้ภาพ
+
+แนวทางพูด
+สร้าง JPEG quality 90/70/50 และ blur sigma 0.5/1.0/1.5 จาก clean test ต้นฉบับในแต่ละรอบ
+ชุดทดสอบตายตัวเก็บภาพลำดับเดิมและ label เดิม ครบ 20,000 ภาพต่อไฟล์
+RandomJpegBlur สำหรับฝึกของ A/B/C สุ่ม JPEG 50–95 และ blur 0–1.5 อย่างละโอกาส 0.5 ส่วน CLIP ใช้ test แบบตายตัว
+
+แหล่งข้อมูล
+preprocess/__init__.py jpeg, blur, RandomJpegBlur
+preprocess/run.py all-test
+
+
+หน้า 7  CLIP เปรียบเทียบภาพกับข้อความสองฝั่ง
+ViT-B/32 น้ำหนัก OpenAI และตรึงน้ำหนักตลอดการทดลอง
+
+แนวทางจัดหน้า
+วาดเส้นทางภาพและข้อความสองแถว แล้วเชื่อมเข้าการเทียบความคล้ายและคะแนน
+
+แนวทางพูด
+ภาพ raw/res/fft ผ่าน resize 224×224 แบบ bicubic และ normalization ของ CLIP ก่อนเข้า image encoder
+ข้อความ REAL และ FAKE ผ่าน tokenizer และ text encoder
+normalize เวกเตอร์ให้ยาวหนึ่งหน่วย แล้วคำนวณ cosine similarity คูณ logit scale และ softmax สองฝั่ง
+เก็บค่าฝั่ง FAKE เป็น y_score และตัดสินที่ threshold 0.5
+
+แหล่งข้อมูล
+https://proceedings.mlr.press/v139/radford21a.html
+clip_zeroshot/run.py scores
+
+
+หน้า 8  เลือก prompt จาก validation ก่อนประเมิน test
+ใช้ raw validation 10,000 ภาพ แล้วล็อกข้อความคู่เดียวกับทุกเงื่อนไข
+
+แนวทางจัดหน้า
+ซ้ายเป็นกราฟ validation สามคู่ ขวาแสดงคู่ข้อความที่เลือกและจำนวนการทดลอง
+
+แนวทางพูด
+ลอง prompt สามคู่ เกณฑ์เลือกคือ accuracy ที่ threshold 0.5 หากเสมอใช้คู่แรกตามลำดับในโค้ด
+คู่ที่เลือกได้ accuracy 54.47% บน validation
+ข้อความคู่ที่สามคือ a natural photograph of an object และ a synthetic image of an object
+ประเมิน 3 เงื่อนไข × 9 test sets เป็น 27 CSV รวม 450,000 คำทำนาย
+
+แหล่งข้อมูล
+clip_zeroshot/prompts.json
+clip_zeroshot/run.py select/evaluate
+
+
+หน้า 9  CLIP raw ตรวจพบ FAKE เพียง 14.42%
+ผล clean test 20,000 ภาพ ที่ threshold 0.5 และ FAKE เป็น positive class
+
+แนวทางจัดหน้า
+ใช้ตาราง metric เต็มความกว้าง และวางข้อสังเกตสองฝั่งใต้ตาราง
+
+แนวทางพูด
+Accuracy ของ raw สูงกว่าอีกสองแบบ แต่ตรวจพบภาพ FAKE เพียง 1,442 จาก 10,000 ภาพ
+raw มี FN 8,558 และ FP 570 บน clean test
+res และ fft ทาย FAKE เกือบทุกภาพ จึงมี recall และ F1 สูงควบคู่กับ false positive สูง
+รายงานทุก metric ร่วมกันเพื่ออธิบายพฤติกรรมของโมเดล
+
+แหล่งข้อมูล
+clip_zeroshot/metrics.csv rows clean
+results/clip_*__clean.csv
+
+
+หน้า 10  AUC บน JPEG และ blur
+แสดงทุกเงื่อนไขบนชุดทดสอบที่เสื่อมคุณภาพ ชุดละ 20,000 ภาพ
+
+แนวทางจัดหน้า
+วางกราฟเส้นคู่กัน ใช้สีเงื่อนไขเดียวกันและแกน AUC เท่ากัน
+
+แนวทางพูด
+แกนตั้งเป็น AUC ช่วง 0 ถึง 1 ทั้งสองกราฟ
+JPEG Q50 ทำให้ AUC ของ raw ลดเหลือ 0.5493 ส่วน clean อยู่ที่ 0.6018
+blur sigma 1.0 ให้ accuracy ของ raw 55.90% แต่ AUC 0.6005 ใกล้ clean แสดงว่า accuracy กับการจัดอันดับคะแนนเปลี่ยนได้ต่างกัน
+สรุปเฉพาะ CLIP ในการตั้งค่านี้ และใช้การเปรียบเทียบกับโมเดลอื่นในตารางรวมของทีมภายหลัง
+
+แหล่งข้อมูล
+clip_zeroshot/metrics.csv rows jpeg_* and blur_*
+
+
+หน้า 11  ผล OtherGen เปลี่ยนมากเมื่อเปลี่ยนชุด REAL
+สองชุดใช้ภาพ FAKE เดียวกัน และมี REAL/FAKE อย่างละ 2,500 ภาพ
+
+แนวทางจัดหน้า
+กราฟแท่งกลุ่มด้านซ้าย ด้านขวาแยกสองประเด็นเรื่อง FAKE กับ REAL
+
+แนวทางพูด
+ตรวจ array แล้วว่าภาพ FAKE ของ OtherGen A และ B เหมือนกันตามลำดับ
+raw มี accuracy 75.12% บน A และ 51.42% บน B
+FAKE recall ของ raw เท่ากัน 55.96% ส่วน REAL ที่ทายเป็น FAKE เพิ่มจาก 143 เป็น 1,328 ภาพ
+ความต่างระหว่างสองชุดในการทดลองนี้อยู่ฝั่ง REAL จึงต้องวิเคราะห์แหล่งภาพจริงประกอบการอ้าง generalization
+
+แหล่งข้อมูล
+clip_zeroshot/metrics.csv rows othergen_a/b
+data/test_othergen_a.npz
+data/test_othergen_b.npz
+
+
+หน้า 12  ตัวอย่างคำทำนายของ CLIP raw
+ตัวอย่างเบื้องต้นจาก clean test เลือกด้วย seed 42 ภายในกลุ่ม FAKE
+
+แนวทางจัดหน้า
+สองภาพขนาดเท่ากัน แสดง idx เฉลย คำทำนาย และคะแนนใต้ภาพทั้งคู่
+
+แนวทางพูด
+ภาพซ้ายสุ่มจาก FAKE ที่ CLIP raw ทายถูก ภาพขวาสุ่มจาก FAKE ที่ทายผิด
+ทั้งสองภาพมีคำตอบจริงเป็น FAKE คะแนนแสดง softmax ฝั่ง FAKE ที่ threshold 0.5
+เมื่อได้ CSV ของ A ให้เลือกภาพใหม่จากกลุ่ม CLIP ถูก/SVM ผิด และกลุ่มที่พลาดตามเกณฑ์แผน v4 แล้วเติมคำทำนายของ SVM
+รูปแบบสองคอลัมน์นี้เป็นตัวอย่างการวางภาพสำหรับ analysis ส่วนเปรียบเทียบ baseline ยังต้องเติม
+
+แหล่งข้อมูล
+results/clip_raw__clean.csv
+data/cifake_split.npz
+AI_Image_Detection_Project_Plan_2.md §5
+
+
+หน้า 13  ข้อค้นพบและขอบเขตของผลทดลอง
+CLIP ViT-B/32 น้ำหนัก OpenAI พร้อม prompt ที่เลือกจาก raw validation
+
+แนวทางจัดหน้า
+ใช้หัวข้อสั้นสามคอลัมน์และแถวข้อจำกัดด้านล่าง วางรายละเอียดไว้ในโน้ต
+
+แนวทางพูด
+raw ให้ผลดีที่สุดในสามเงื่อนไขบน clean test แต่ยังมี FAKE recall ต่ำ
+res/fft ให้ accuracy ใกล้ 50% และมีพฤติกรรมทาย FAKE เกือบทั้งหมด
+ผล OtherGen แสดงว่าต้องพิจารณาทั้งฝั่งภาพสร้างและฝั่งภาพจริง
+ภาพเล็กและความต่างจากข้อมูล pretraining เป็นสมมติฐานอธิบายผล ต้องทดสอบเพิ่มเติมเพื่อระบุสาเหตุ
+นำผล CLIP ไปเทียบ baseline/CNN/ViT ในตารางของทีม และรายงานการเลือก prompt กับ threshold 0.5 ให้ครบ
+
+แหล่งข้อมูล
+clip_zeroshot/metrics.csv
+clip_zeroshot/prompts.json
+preprocess/README.md
+
+
+ข้อความสำหรับคัดลอกไปจัดหน้า
+
+หน้า 1
+CIFAKE   Member D
+CLIP ตรวจจับ
+ภาพ AI
+ได้แค่ไหน?
+Preprocessing และผลทดลอง
+ด้วย CLIP zero-shot
+ภาพจริงจาก CIFAKE
+ต้นฉบับ 32×32 พิกเซล
+
+หน้า 2
+จาก CLIP สู่คำถามเรื่องภาพ AI
+งานที่เกี่ยวข้องและคำถามที่เราทดลอง
+Literature
+ที่มา  Radford และคณะ (2021) และ Ojha และคณะ (2023)
+Radford และคณะ (2021)
+เรียนรู้ให้ภาพกับคำบรรยาย
+อยู่ในพื้นที่เวกเตอร์ที่เปรียบเทียบกันได้
+แล้วใช้ข้อความกำหนดคลาส
+Ojha และคณะ (2023)
+ใช้เวกเตอร์ภาพจากโมเดล pretrained
+ทดลอง nearest neighbour และ linear probe
+เพื่อทดสอบภาพจากหลาย generator
+ข้อความ REAL / FAKE แยกภาพขนาด 32×32 ได้เพียงใด?
+
+หน้า 3
+Preprocessing เป็นขั้นตอนร่วมของทีม
+D เตรียมฟังก์ชัน ภาพแปลง และชุดทดสอบให้แต่ละโมเดลใช้
+Preprocessing
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+ภาพ RGB
+32×32
+FFT / residual
+Feature / ภาพ
+สำหรับโมเดล
+JPEG / blur
+ชุดทดสอบ /
+ข้อมูลฝึก aug
+Model
+raw
+aug
+res
+fft
+SVM
+—
+ใช้
+ใช้
+ใช้
+ResNet / ViT
+ใช้
+ใช้
+ใช้
+ใช้
+CLIP
+ใช้
+—
+ใช้
+ใช้
+SVM aug ใช้ feature จากภาพที่ผ่าน JPEG/blur
+
+หน้า 4
+FFT สรุปร่องรอยตามความถี่ของภาพ
+คำนวณแยกช่องสี แล้วใช้ภาพ spectrum หรือ radial profile
+Preprocessing / FFT
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+ภาพต้นฉบับ
+FFT spectrum
+ภาพสำหรับโมเดล
+log(1 + |FFT|) และ fftshift
+สเกลคงที่เป็น uint8 RGB 32×32
+Feature สำหรับ A
+เฉลี่ยช่องสีและวงรัศมี 0–22
+ได้เวกเตอร์ float32 จำนวน 23 ค่า
+
+หน้า 5
+Residual เน้นความต่างระหว่างพิกเซลข้างเคียง
+ใช้ Laplacian แบบคงที่ แยกช่อง R, G และ B
+Preprocessing / Residual
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+ภาพต้นฉบับ
+Residual แบบ uint8
+ขอบวัตถุและ noise ต่างทำให้ตัวกรองตอบสนองได้
+High-pass kernel
+  0   −1    0
+ −1    4   −1
+  0   −1    0
+Feature สำหรับ SVM
+Mean absolute, Std
+และ P90 ของค่าสัมบูรณ์
+แยก R/G/B รวม 9 ค่า
+
+หน้า 6
+JPEG และ blur ใช้ทดสอบความทนทาน
+ทุกภาพตัวอย่างมาจากต้นฉบับเดียวกัน และแปลงก่อน resize
+Preprocessing / JPEG และ blur
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+Original
+JPEG Q90
+JPEG Q70
+JPEG Q50
+Gaussian blur
+σ มีหน่วยเป็นพิกเซล
+ของภาพ 32×32
+Blur σ 0.5
+Blur σ 1.0
+Blur σ 1.5
+
+หน้า 7
+CLIP เปรียบเทียบภาพกับข้อความสองฝั่ง
+ViT-B/32 น้ำหนัก OpenAI และตรึงน้ำหนักตลอดการทดลอง
+Model / CLIP
+ที่มา  Radford และคณะ (2021) และการติดตั้ง CLIP ของทีม
+ภาพ raw / res / fft
+32×32 RGB
+Image encoder
+resize 224 และ normalize
+ข้อความ REAL / FAKE
+Text encoder
+Cosine
+similarity
+Softmax
+คะแนน FAKE
+y_score ≥ 0.5 จัดเป็น FAKE
+
+หน้า 8
+เลือก prompt จาก validation ก่อนประเมิน test
+ใช้ raw validation 10,000 ภาพ แล้วล็อกข้อความคู่เดียวกับทุกเงื่อนไข
+Experiment / Protocol
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+Prompt ที่เลือก
+REAL
+a natural photograph of an object
+
+FAKE
+a synthetic image of an object
+3 เงื่อนไข × 9 test sets
+27 CSV
+
+หน้า 9
+CLIP raw ตรวจพบ FAKE เพียง 14.42%
+ผล clean test 20,000 ภาพ ที่ threshold 0.5 และ FAKE เป็น positive class
+Results / Clean test
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+Input
+Accuracy
+Precision
+Recall
+F1
+AUC
+raw
+54.36%
+71.67%
+14.42%
+24.01%
+0.602
+res
+50.00%
+50.00%
+99.99%
+66.66%
+0.588
+fft
+49.98%
+49.99%
+99.94%
+66.64%
+0.433
+raw พลาดภาพ FAKE 8,558 ภาพ
+จาก FAKE ทั้งหมด 10,000 ภาพ
+res / fft ทาย FAKE เกือบทุกภาพ
+อ่าน Recall และ F1 ร่วมกับ False Positive
+
+หน้า 10
+AUC บน JPEG และ blur
+แสดงทุกเงื่อนไขบนชุดทดสอบที่เสื่อมคุณภาพ ชุดละ 20,000 ภาพ
+Results / Robustness
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+JPEG
+Gaussian blur
+
+หน้า 11
+ผล OtherGen เปลี่ยนมากเมื่อเปลี่ยนชุด REAL
+สองชุดใช้ภาพ FAKE เดียวกัน และมี REAL/FAKE อย่างละ 2,500 ภาพ
+Results / Generalization
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+FAKE Recall เท่ากัน
+55.96% ทั้ง A และ B
+REAL ที่ทายเป็น FAKE
+A   143 / 2,500
+B   1,328 / 2,500
+
+หน้า 12
+ตัวอย่างคำทำนายของ CLIP raw
+ตัวอย่างเบื้องต้นจาก clean test เลือกด้วย seed 42 ภายในกลุ่ม FAKE
+Analysis / ตัวอย่างภาพ
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+CLIP ทายถูก
+idx 10787
+เฉลย FAKE
+ทำนาย FAKE
+คะแนน FAKE 0.704
+CLIP ทายพลาด
+idx 17759
+เฉลย FAKE
+ทำนาย REAL
+คะแนน FAKE 0.258
+[รอผล SVM ของ A เพื่อเลือกภาพและเติมการเปรียบเทียบตามเกณฑ์ v4]
+
+หน้า 13
+ข้อค้นพบและขอบเขตของผลทดลอง
+CLIP ViT-B/32 น้ำหนัก OpenAI พร้อม prompt ที่เลือกจาก raw validation
+Analysis / ข้อจำกัด
+ที่มา  CIFAKE โค้ด preprocessing และผลทดลองของ Member D
+raw
+Clean accuracy 54.36%
+FAKE Recall 14.42%
+res / fft
+Accuracy ประมาณ 50%
+ทาย FAKE เกือบทุกภาพ
+OtherGen
+A ได้ 75.12%
+B ได้ 51.42%
+ภาพต้นทางมีเพียง 32×32 พิกเซล
+ทดลอง prompt 3 คู่ และใช้ threshold 0.5
+ภาพ residual/FFT อาจต่างจากข้อมูลที่ CLIP เคยเห็นมาก เป็นสมมติฐานที่ต้องทดสอบต่อ
+
