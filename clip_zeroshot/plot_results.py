@@ -11,8 +11,8 @@ import numpy as np
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--metrics", type=Path, default=Path("clip_zeroshot/metrics.csv"))
-    parser.add_argument("--out", type=Path, default=Path("clip_zeroshot/figures/clip_comparison.png"))
+    parser.add_argument("--metrics", type=Path, default=Path("results/clip/metrics.csv"))
+    parser.add_argument("--out", type=Path, default=Path("results/clip/figs/clip_comparison.png"))
     args = parser.parse_args()
     with args.metrics.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))

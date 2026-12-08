@@ -25,6 +25,7 @@ SETS = ["clean", "jpeg_q90", "jpeg_q70", "jpeg_q50", "blur_s0.5", "blur_s1.0",
         "blur_s1.5", "othergen_a", "othergen_b"]
 CONDITIONS = {"raw": lambda image: image, "res": residual_image, "fft": fft_image}
 MODEL = "ViT-B-32"
+RESULTS_DIR = Path("results/clip/results")
 
 
 def digest(path):
@@ -79,7 +80,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["select", "evaluate"])
     parser.add_argument("--data", type=Path, default=Path("data"))
-    parser.add_argument("--results", type=Path, default=Path("results"))
+    parser.add_argument("--results", type=Path, default=RESULTS_DIR)
     parser.add_argument("--config", type=Path, default=Path("clip_zeroshot/prompts.json"))
     parser.add_argument("--pretrained", default="openai", help="OpenAI tag or local OpenAI/OpenCLIP checkpoint")
     parser.add_argument("--cache", type=Path, default=Path("models/clip_cache"))
@@ -92,7 +93,8 @@ def main():
     args = parser.parse_args()
     if args.batch_size < 1 or args.threads < 1 or (args.limit is not None and args.limit < 1):
         parser.error("batch-size, threads and limit must be positive")
-    if args.limit and (args.results == Path("results") or args.config == Path("clip_zeroshot/prompts.json")):
+    if args.limit and (args.results in (RESULTS_DIR, Path("results")) or
+                       args.config == Path("clip_zeroshot/prompts.json")):
         parser.error("Smoke checks require separate --results and --config paths")
     config = None
     if args.action == "select":

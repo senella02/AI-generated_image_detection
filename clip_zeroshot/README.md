@@ -33,7 +33,7 @@ python -m clip_zeroshot.run evaluate
 
 ใช้ภาพ raw จากไฟล์ทดสอบเป็นต้นทางเสมอ เช่น ภาพจาก test_jpeg_q70.npz ผ่าน JPEG อยู่แล้ว ตัวรันจะเพิ่มเฉพาะเงื่อนไข raw/res/fft ตอนประเมิน การแปลงเป็น uint8 ของ res/fft ใช้ฟังก์ชันกลางใน preprocess ตามแผน v4
 
-ผลชื่อ results/clip_raw__clean.csv, clip_res__clean.csv, clip_fft__clean.csv และรูปแบบเดียวกันสำหรับอีก 8 test sets คอลัมน์คือ idx,y_true,y_score โดย idx เริ่มจาก 0 ตามลำดับใน test file และคง label เดิม คะแนน softmax สะท้อนความสัมพันธ์กับ prompt ที่เลือก จึงต้องตีความร่วมกับผลการประเมิน
+ผลอยู่ใน results/clip/results/ ชื่อ clip_raw__clean.csv, clip_res__clean.csv, clip_fft__clean.csv และรูปแบบเดียวกันสำหรับอีก 8 test sets คอลัมน์คือ idx,y_true,y_score โดย idx เริ่มจาก 0 ตามลำดับใน test file และคง label เดิม คะแนน softmax สะท้อนความสัมพันธ์กับ prompt ที่เลือก จึงต้องตีความร่วมกับผลการประเมิน
 
 แต่ละ CSV มี JSON ชื่อเดียวกันกำกับ SHA256 ของข้อมูล prompt config และโค้ด preprocessing พร้อมจำนวนภาพและรุ่นไลบรารี ตัวรันตรวจน้ำหนักกับ CIFAKE split ให้ตรงกับตอนเลือก prompt ก่อนประเมิน
 
@@ -43,9 +43,9 @@ python -m clip_zeroshot.run evaluate
 python -m clip_zeroshot.check_results
 ```
 
-ตัวตรวจอ่าน label จากไฟล์ต้นทาง เทียบ idx, y_true, จำนวนภาพ, ช่วงคะแนน และ SHA256 ของข้อมูลกับ config/โค้ด preprocessing ก่อนบันทึก clip_zeroshot/metrics.csv ซึ่งมี Accuracy, Precision, Recall, F1, AUC และจำนวน TN/FP/FN/TP ใช้ FAKE เป็น positive class และ threshold 0.5 ตัวตรวจรับเฉพาะผลเต็มชุดและ config ที่เลือกจาก validation ครบ 10,000 ภาพ
+ตัวตรวจอ่าน label จากไฟล์ต้นทาง เทียบ idx, y_true, จำนวนภาพ, ช่วงคะแนน และ SHA256 ของข้อมูลกับ config/โค้ด preprocessing ก่อนบันทึก results/clip/metrics.csv ซึ่งมี Accuracy, Precision, Recall, F1, AUC และจำนวน TN/FP/FN/TP ใช้ FAKE เป็น positive class และ threshold 0.5 ตัวตรวจรับเฉพาะผลเต็มชุดและ config ที่เลือกจาก validation ครบ 10,000 ภาพ
 
-สร้างกราฟเปรียบเทียบ Accuracy และ AUC จากตารางที่ตรวจแล้วได้ด้วย `python -m clip_zeroshot.plot_results` ผลอยู่ใน clip_zeroshot/figures/clip_comparison.png
+สร้างกราฟเปรียบเทียบ Accuracy และ AUC จากตารางที่ตรวจแล้วได้ด้วย `python -m clip_zeroshot.plot_results` ผลอยู่ใน results/clip/figs/clip_comparison.png
 
 ## รันทีละส่วนหรือรันต่อเมื่อหยุดกลางทาง
 
@@ -81,18 +81,33 @@ python -m clip_zeroshot.run evaluate --limit 16 --config models/clip_smoke/promp
 
 FFT และ residual อาจทำให้ภาพต่างจากข้อมูลที่ CLIP เคยเห็นมาก และการขยายภาพ 32×32 เพิ่มรายละเอียดต้นฉบับกลับมาไม่ได้ รายงานผลที่วัดได้จริงพร้อมข้อจำกัดเหล่านี้
 
-## ผลทดลองเต็มชุด
+## ผลทดลองและอภิปรายผล
 
-เลือกข้อความ REAL ว่า “a natural photograph of an object” และ FAKE ว่า “a synthetic image of an object” จาก validation 10,000 ภาพ ได้ validation accuracy 54.47% แล้วใช้ข้อความคู่นี้กับทุก test set ที่ threshold 0.5
+อ่านผลทั้งหมด ตารางเปรียบเทียบกับ SVM และอภิปรายผลที่ [results/clip/README.md](../results/clip/README.md)
+เก็บผลไว้ในส่วน results ของทีม ส่วนโฟลเดอร์นี้เก็บโค้ด วิธีใช้งาน และ prompts.json ที่ใช้เลือกวิธีทดลอง
 
-รันครบ 27 CSV รวม 450,000 คำทำนาย และตรวจจำนวนแถว idx, label, ช่วงคะแนน และ SHA256 ของข้อมูล/config/โค้ด preprocessing แล้ว ตัวเลขทั้งหมดดูได้ใน [metrics.csv](metrics.csv) และ [กราฟเปรียบเทียบ](figures/clip_comparison.png)
+```text
+clip_zeroshot/               โค้ดและ prompt config
+results/clip/
+  README.md                 ผลทดลอง อภิปรายผล และข้อจำกัด
+  metrics.csv               metrics ครบ 27 การประเมิน
+  results/                  27 prediction CSV + 27 metadata JSON
+  figs/                     กราฟเปรียบเทียบ raw/res/fft
+  compare/                  ตาราง metrics, ROC และที่มาของผล SVM ที่ใช้เทียบ
+```
 
-| เงื่อนไข | Clean accuracy | Clean AUC | OtherGen A accuracy | OtherGen B accuracy |
-|---|---:|---:|---:|---:|
-| raw | 54.360% | 0.6018 | 75.120% | 51.420% |
-| res | 49.995% | 0.5878 | 49.940% | 49.960% |
-| fft | 49.975% | 0.4334 | 50.000% | 50.000% |
+ตำแหน่งใหม่แทน results/clip_*__*.csv, clip_zeroshot/metrics.csv และ clip_zeroshot/figures/
+CSV และ metadata ถูกย้ายโดยไม่เปลี่ยนค่า คอลัมน์ ชื่อไฟล์ หรือ SHA256 ของเนื้อหา
+ผู้ที่ใช้สคริปต์รวมผลให้ชี้ input ไปที่ results/clip/results/; ชื่อ experiment ยังเป็น clip_raw, clip_res, clip_fft
+สคริปต์ resnet/make_tables.py บน main อ่าน CSV เฉพาะชั้นแรกของ --results ไม่ค้นโฟลเดอร์ย่อย
+จึงต้องส่ง --results results/clip/results เมื่อต้องการอ่าน D อย่างเดียว ส่วนรายงานรวมทุกโมเดลต้องรวบรวมจากแต่ละโฟลเดอร์โดยผู้ทำรายงานรวม
 
-บน clean test เงื่อนไข res และ fft ทาย FAKE เกือบทุกภาพ จึงมี recall สูงพร้อมกับ false positive สูง ต้องอ่าน confusion counts และ precision ร่วมกับ F1 ส่วน raw มี FAKE recall 14.42% แม้ accuracy สูงกว่าอีกสองเงื่อนไข ข้อสังเกตนี้เป็นผลของ CLIP zero-shot พร้อม prompt และ threshold ที่ใช้ในการทดลองนี้
+เมื่อมีผล SVM จาก main อยู่ที่ results/svm/results/ แล้ว สร้างตารางและ ROC เปรียบเทียบซ้ำได้ด้วย
 
-OtherGen A และ B ใช้ภาพ FAKE ชุดเดียวกันตามการตรวจ array จริง ผล raw จึงมี FAKE recall เท่ากันที่ 55.96% แต่จำนวนภาพ REAL ที่ทายเป็น FAKE เพิ่มจาก 143/2500 ในชุด A เป็น 1328/2500 ในชุด B ความต่างของ accuracy ระหว่างสองชุดจึงมาจากผลบนฝั่ง REAL ในการทดลองนี้
+```powershell
+python -m clip_zeroshot.compare_svm
+```
+
+คำสั่งนี้ตรวจ idx และ y_true ให้ตรงกันทุกแถวก่อนเทียบ CLIP raw กับ SVM residual
+พร้อมรายงาน SVM residual + augmentation เป็นบริบทเพิ่มเติม มี --svm-results สำหรับเปลี่ยนตำแหน่งผล baseline
+ไม่รัน inference หรือฝึกโมเดลใหม่

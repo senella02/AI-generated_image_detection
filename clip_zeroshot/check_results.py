@@ -8,15 +8,15 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support, roc_auc_score
 
-from clip_zeroshot.run import CONDITIONS, SETS, digest
+from clip_zeroshot.run import CONDITIONS, SETS, RESULTS_DIR, digest
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data"))
-    parser.add_argument("--results", type=Path, default=Path("results"))
+    parser.add_argument("--results", type=Path, default=RESULTS_DIR)
     parser.add_argument("--config", type=Path, default=Path("clip_zeroshot/prompts.json"))
-    parser.add_argument("--out", type=Path, default=Path("clip_zeroshot/metrics.csv"))
+    parser.add_argument("--out", type=Path, default=Path("results/clip/metrics.csv"))
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
     if config["smoke_check"] or config["n_val"] != 10000:
