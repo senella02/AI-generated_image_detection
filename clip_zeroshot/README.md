@@ -37,6 +37,16 @@ python -m clip_zeroshot.run evaluate
 
 แต่ละ CSV มี JSON ชื่อเดียวกันกำกับ SHA256 ของข้อมูล prompt config และโค้ด preprocessing พร้อมจำนวนภาพและรุ่นไลบรารี ตัวรันตรวจน้ำหนักกับ CIFAKE split ให้ตรงกับตอนเลือก prompt ก่อนประเมิน
 
+เมื่อรันครบ ตรวจทั้ง 27 CSV และสรุป metric ของ CLIP สำหรับ D ได้ด้วย
+
+```powershell
+python -m clip_zeroshot.check_results
+```
+
+ตัวตรวจอ่าน label จากไฟล์ต้นทาง เทียบ idx, y_true, จำนวนภาพ, ช่วงคะแนน และ SHA256 ของข้อมูลกับ config/โค้ด preprocessing ก่อนบันทึก clip_zeroshot/metrics.csv ซึ่งมี Accuracy, Precision, Recall, F1, AUC และจำนวน TN/FP/FN/TP ใช้ FAKE เป็น positive class และ threshold 0.5 ตัวตรวจรับเฉพาะผลเต็มชุดและ config ที่เลือกจาก validation ครบ 10,000 ภาพ
+
+สร้างกราฟเปรียบเทียบ Accuracy และ AUC จากตารางที่ตรวจแล้วได้ด้วย `python -m clip_zeroshot.plot_results` ผลอยู่ใน clip_zeroshot/figures/clip_comparison.png
+
 ## รันทีละส่วนหรือรันต่อเมื่อหยุดกลางทาง
 
 ```powershell
@@ -50,6 +60,14 @@ python -m clip_zeroshot.run evaluate --sets jpeg_q90 jpeg_q70 jpeg_q50 blur_s0.5
 
 ค่าเริ่มต้นคือ CPU, 4 threads, batch size 16 ปรับด้วย --threads และ --batch-size ได้ ถ้า torch ในเครื่องรองรับ CUDA ใช้ --device cuda ได้ การประเมินครบทุกภาพบน CPU อาจใช้เวลานาน
 
+เครื่องของ D มีชุดรัน CUDA แยกใน models/clip_gpu ใช้ PyTorch 2.6.0+cu124 และ torchvision 0.21.0+cu124 ร่วมกับแพ็กเกจของทีม ชุดนี้เป็น environment เฉพาะเครื่องและอยู่ในส่วนที่ Git ignore ผู้ใช้เครื่องอื่นเลือก environment ที่มีแพ็กเกจและ GPU รองรับของตนได้
+
+```powershell
+models/clip_gpu/Scripts/python.exe -m clip_zeroshot.run evaluate --device cuda --batch-size 32
+```
+
+การเลือก prompt เต็มชุดของ D ใช้ CPU ส่วนการประเมิน test ใช้ GPU โดยตัวรันตรวจ SHA256 ของน้ำหนักให้ตรงกันก่อนเริ่มงาน
+
 ตรวจตัวรันด้วยภาพจริงจำนวนน้อยก่อน โดยเก็บ config และผลแยกไว้ใน models ซึ่ง repo ตั้งให้ Git ignore
 
 ```powershell
@@ -62,3 +80,19 @@ python -m clip_zeroshot.run evaluate --limit 16 --config models/clip_smoke/promp
 ผลจาก --limit มี smoke_check=true ใน JSON ใช้ตรวจการทำงานของโปรแกรม ส่วนผลหลักต้องรันครบชุดด้วย config ที่เลือกบน validation ครบทุกภาพ ตัวรันแยกโหมด smoke check กับโหมดเต็มและตรวจให้ config ตรงโหมด
 
 FFT และ residual อาจทำให้ภาพต่างจากข้อมูลที่ CLIP เคยเห็นมาก และการขยายภาพ 32×32 เพิ่มรายละเอียดต้นฉบับกลับมาไม่ได้ รายงานผลที่วัดได้จริงพร้อมข้อจำกัดเหล่านี้
+
+## ผลทดลองเต็มชุด
+
+เลือกข้อความ REAL ว่า “a natural photograph of an object” และ FAKE ว่า “a synthetic image of an object” จาก validation 10,000 ภาพ ได้ validation accuracy 54.47% แล้วใช้ข้อความคู่นี้กับทุก test set ที่ threshold 0.5
+
+รันครบ 27 CSV รวม 450,000 คำทำนาย และตรวจจำนวนแถว idx, label, ช่วงคะแนน และ SHA256 ของข้อมูล/config/โค้ด preprocessing แล้ว ตัวเลขทั้งหมดดูได้ใน [metrics.csv](metrics.csv) และ [กราฟเปรียบเทียบ](figures/clip_comparison.png)
+
+| เงื่อนไข | Clean accuracy | Clean AUC | OtherGen A accuracy | OtherGen B accuracy |
+|---|---:|---:|---:|---:|
+| raw | 54.360% | 0.6018 | 75.120% | 51.420% |
+| res | 49.995% | 0.5878 | 49.940% | 49.960% |
+| fft | 49.975% | 0.4334 | 50.000% | 50.000% |
+
+บน clean test เงื่อนไข res และ fft ทาย FAKE เกือบทุกภาพ จึงมี recall สูงพร้อมกับ false positive สูง ต้องอ่าน confusion counts และ precision ร่วมกับ F1 ส่วน raw มี FAKE recall 14.42% แม้ accuracy สูงกว่าอีกสองเงื่อนไข ข้อสังเกตนี้เป็นผลของ CLIP zero-shot พร้อม prompt และ threshold ที่ใช้ในการทดลองนี้
+
+OtherGen A และ B ใช้ภาพ FAKE ชุดเดียวกันตามการตรวจ array จริง ผล raw จึงมี FAKE recall เท่ากันที่ 55.96% แต่จำนวนภาพ REAL ที่ทายเป็น FAKE เพิ่มจาก 143/2500 ในชุด A เป็น 1328/2500 ในชุด B ความต่างของ accuracy ระหว่างสองชุดจึงมาจากผลบนฝั่ง REAL ในการทดลองนี้
