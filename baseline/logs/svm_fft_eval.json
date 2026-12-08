@@ -1,0 +1,95 @@
+{
+  "exp": "svm_fft",
+  "kernel": "rbf",
+  "params": {
+    "C": 100.0,
+    "gamma": 0.01
+  },
+  "train_on": "subset20k_idx",
+  "feature": "fft_radial",
+  "aug": false,
+  "y_score": "P(FAKE) after the validation sigmoid",
+  "results": {
+    "clean": {
+      "accuracy": 0.80635,
+      "precision": 0.7969946679592826,
+      "recall": 0.8221,
+      "f1": 0.8093526950529165,
+      "threshold": 0.5,
+      "auc": 0.8837050599999999,
+      "n": 20000
+    },
+    "jpeg_q90": {
+      "accuracy": 0.79605,
+      "precision": 0.76799130985788,
+      "recall": 0.8484,
+      "f1": 0.806195657338338,
+      "threshold": 0.5,
+      "auc": 0.8748449699999999,
+      "n": 20000
+    },
+    "jpeg_q70": {
+      "accuracy": 0.7944,
+      "precision": 0.7408771068564883,
+      "recall": 0.9055,
+      "f1": 0.8149581495814958,
+      "threshold": 0.5,
+      "auc": 0.8813653200000001,
+      "n": 20000
+    },
+    "jpeg_q50": {
+      "accuracy": 0.64735,
+      "precision": 0.5939193065204921,
+      "recall": 0.9318,
+      "f1": 0.7254466892444237,
+      "threshold": 0.5,
+      "auc": 0.76635294,
+      "n": 20000
+    },
+    "blur_s0.5": {
+      "accuracy": 0.54665,
+      "precision": 0.7564595931830677,
+      "recall": 0.1376,
+      "f1": 0.2328454183941112,
+      "threshold": 0.5,
+      "auc": 0.62550821,
+      "n": 20000
+    },
+    "blur_s1.0": {
+      "accuracy": 0.5319,
+      "precision": 0.6389372822299652,
+      "recall": 0.1467,
+      "f1": 0.23861418347430058,
+      "threshold": 0.5,
+      "auc": 0.6042115299999999,
+      "n": 20000
+    },
+    "blur_s1.5": {
+      "accuracy": 0.4836,
+      "precision": 0.4250457038391225,
+      "recall": 0.093,
+      "f1": 0.1526091237282573,
+      "threshold": 0.5,
+      "auc": 0.43594213000000004,
+      "n": 20000
+    },
+    "othergen_a": {
+      "accuracy": 0.7818,
+      "precision": 0.7832730197024528,
+      "recall": 0.7792,
+      "f1": 0.7812312011229195,
+      "threshold": 0.5,
+      "auc": 0.8387792000000001,
+      "n": 5000
+    },
+    "othergen_b": {
+      "accuracy": 0.453,
+      "precision": 0.47155652384410557,
+      "recall": 0.7792,
+      "f1": 0.5875433569597346,
+      "threshold": 0.5,
+      "auc": 0.43246144000000003,
+      "n": 5000
+    }
+  }
+}

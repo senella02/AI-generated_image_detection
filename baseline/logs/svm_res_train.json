@@ -1,0 +1,168 @@
+{
+  "exp": "svm_res",
+  "seed": 42,
+  "kernel": "rbf",
+  "train_on": "subset20k_idx",
+  "n_train": {
+    "REAL": 10000,
+    "FAKE": 10000,
+    "N": 20000
+  },
+  "n_val": {
+    "REAL": 5000,
+    "FAKE": 5000,
+    "N": 10000
+  },
+  "feature": "residual_stats",
+  "feature_dim": 9,
+  "aug": false,
+  "aug_protocol": null,
+  "selection_metric": "validation ROC-AUC of decision_function",
+  "tie_break": "smaller C, then smaller gamma",
+  "tuned": true,
+  "grid": [
+    {
+      "C": 0.1,
+      "gamma": "scale",
+      "val_auc": 0.8923108799999999,
+      "seconds": 6.6,
+      "selected": false
+    },
+    {
+      "C": 0.1,
+      "gamma": 0.01,
+      "val_auc": 0.8809445600000001,
+      "seconds": 8.1,
+      "selected": false
+    },
+    {
+      "C": 0.1,
+      "gamma": 0.1,
+      "val_auc": 0.89211016,
+      "seconds": 6.6,
+      "selected": false
+    },
+    {
+      "C": 0.1,
+      "gamma": 1.0,
+      "val_auc": 0.89393676,
+      "seconds": 6.1,
+      "selected": false
+    },
+    {
+      "C": 1.0,
+      "gamma": "scale",
+      "val_auc": 0.8980645599999999,
+      "seconds": 5.9,
+      "selected": false
+    },
+    {
+      "C": 1.0,
+      "gamma": 0.01,
+      "val_auc": 0.89640528,
+      "seconds": 6.4,
+      "selected": false
+    },
+    {
+      "C": 1.0,
+      "gamma": 0.1,
+      "val_auc": 0.89811176,
+      "seconds": 6.0,
+      "selected": false
+    },
+    {
+      "C": 1.0,
+      "gamma": 1.0,
+      "val_auc": 0.89583152,
+      "seconds": 6.0,
+      "selected": false
+    },
+    {
+      "C": 10.0,
+      "gamma": "scale",
+      "val_auc": 0.89995956,
+      "seconds": 5.8,
+      "selected": false
+    },
+    {
+      "C": 10.0,
+      "gamma": 0.01,
+      "val_auc": 0.89926976,
+      "seconds": 5.9,
+      "selected": false
+    },
+    {
+      "C": 10.0,
+      "gamma": 0.1,
+      "val_auc": 0.8998788,
+      "seconds": 6.0,
+      "selected": false
+    },
+    {
+      "C": 10.0,
+      "gamma": 1.0,
+      "val_auc": 0.89754464,
+      "seconds": 6.5,
+      "selected": false
+    },
+    {
+      "C": 100.0,
+      "gamma": "scale",
+      "val_auc": 0.9017012400000001,
+      "seconds": 7.1,
+      "selected": false
+    },
+    {
+      "C": 100.0,
+      "gamma": 0.01,
+      "val_auc": 0.90138296,
+      "seconds": 6.4,
+      "selected": false
+    },
+    {
+      "C": 100.0,
+      "gamma": 0.1,
+      "val_auc": 0.90184576,
+      "seconds": 7.2,
+      "selected": true
+    },
+    {
+      "C": 100.0,
+      "gamma": 1.0,
+      "val_auc": 0.8943526,
+      "seconds": 10.1,
+      "selected": false
+    }
+  ],
+  "selected": {
+    "C": 100.0,
+    "gamma": 0.1
+  },
+  "n_support": 8448,
+  "calibration": "LogisticRegression sigmoid on validation decision scores; y_score is P(FAKE)",
+  "train_metrics": {
+    "accuracy": 0.82205,
+    "precision": 0.8131259115216335,
+    "recall": 0.8363,
+    "f1": 0.8245501602169091,
+    "threshold": 0.5,
+    "auc": 0.9017986499999999,
+    "images": "training images"
+  },
+  "val_metrics": {
+    "accuracy": 0.8224,
+    "precision": 0.8139851967276976,
+    "recall": 0.8358,
+    "f1": 0.8247483718176436,
+    "threshold": 0.5,
+    "auc": 0.90184576,
+    "images": "validation images, without augmentation"
+  },
+  "val_auc_decision": 0.90184576,
+  "preprocess": "14b1718797b32d9a",
+  "versions": {
+    "numpy": "2.0.2",
+    "sklearn": "1.6.1"
+  },
+  "model": "models/svm_res.joblib"
+}

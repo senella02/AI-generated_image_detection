@@ -1,0 +1,168 @@
+{
+  "exp": "svm_fft",
+  "seed": 42,
+  "kernel": "rbf",
+  "train_on": "subset20k_idx",
+  "n_train": {
+    "REAL": 10000,
+    "FAKE": 10000,
+    "N": 20000
+  },
+  "n_val": {
+    "REAL": 5000,
+    "FAKE": 5000,
+    "N": 10000
+  },
+  "feature": "fft_radial",
+  "feature_dim": 23,
+  "aug": false,
+  "aug_protocol": null,
+  "selection_metric": "validation ROC-AUC of decision_function",
+  "tie_break": "smaller C, then smaller gamma",
+  "tuned": true,
+  "grid": [
+    {
+      "C": 0.1,
+      "gamma": "scale",
+      "val_auc": 0.872471,
+      "seconds": 10.6,
+      "selected": false
+    },
+    {
+      "C": 0.1,
+      "gamma": 0.01,
+      "val_auc": 0.8665374,
+      "seconds": 11.0,
+      "selected": false
+    },
+    {
+      "C": 0.1,
+      "gamma": 0.1,
+      "val_auc": 0.87176024,
+      "seconds": 10.6,
+      "selected": false
+    },
+    {
+      "C": 0.1,
+      "gamma": 1.0,
+      "val_auc": 0.81477088,
+      "seconds": 17.8,
+      "selected": false
+    },
+    {
+      "C": 1.0,
+      "gamma": "scale",
+      "val_auc": 0.8786573999999999,
+      "seconds": 9.8,
+      "selected": false
+    },
+    {
+      "C": 1.0,
+      "gamma": 0.01,
+      "val_auc": 0.8746322,
+      "seconds": 9.7,
+      "selected": false
+    },
+    {
+      "C": 1.0,
+      "gamma": 0.1,
+      "val_auc": 0.87546256,
+      "seconds": 10.5,
+      "selected": false
+    },
+    {
+      "C": 1.0,
+      "gamma": 1.0,
+      "val_auc": 0.8304906399999998,
+      "seconds": 32.7,
+      "selected": false
+    },
+    {
+      "C": 10.0,
+      "gamma": "scale",
+      "val_auc": 0.87753444,
+      "seconds": 12.2,
+      "selected": false
+    },
+    {
+      "C": 10.0,
+      "gamma": 0.01,
+      "val_auc": 0.88052744,
+      "seconds": 10.5,
+      "selected": false
+    },
+    {
+      "C": 10.0,
+      "gamma": 0.1,
+      "val_auc": 0.86193132,
+      "seconds": 14.9,
+      "selected": false
+    },
+    {
+      "C": 10.0,
+      "gamma": 1.0,
+      "val_auc": 0.82998332,
+      "seconds": 35.7,
+      "selected": false
+    },
+    {
+      "C": 100.0,
+      "gamma": "scale",
+      "val_auc": 0.8586184000000001,
+      "seconds": 28.2,
+      "selected": false
+    },
+    {
+      "C": 100.0,
+      "gamma": 0.01,
+      "val_auc": 0.88183572,
+      "seconds": 15.5,
+      "selected": true
+    },
+    {
+      "C": 100.0,
+      "gamma": 0.1,
+      "val_auc": 0.81631956,
+      "seconds": 46.5,
+      "selected": false
+    },
+    {
+      "C": 100.0,
+      "gamma": 1.0,
+      "val_auc": 0.82998332,
+      "seconds": 35.6,
+      "selected": false
+    }
+  ],
+  "selected": {
+    "C": 100.0,
+    "gamma": 0.01
+  },
+  "n_support": 9098,
+  "calibration": "LogisticRegression sigmoid on validation decision scores; y_score is P(FAKE)",
+  "train_metrics": {
+    "accuracy": 0.82635,
+    "precision": 0.8157105543194351,
+    "recall": 0.8432,
+    "f1": 0.8292275163495108,
+    "threshold": 0.5,
+    "auc": 0.9035949499999999,
+    "images": "training images"
+  },
+  "val_metrics": {
+    "accuracy": 0.8016,
+    "precision": 0.7949921752738655,
+    "recall": 0.8128,
+    "f1": 0.8037974683544303,
+    "threshold": 0.5,
+    "auc": 0.88183572,
+    "images": "validation images, without augmentation"
+  },
+  "val_auc_decision": 0.88183572,
+  "preprocess": "14b1718797b32d9a",
+  "versions": {
+    "numpy": "2.0.2",
+    "sklearn": "1.6.1"
+  },
+  "model": "models/svm_fft.joblib"
+}

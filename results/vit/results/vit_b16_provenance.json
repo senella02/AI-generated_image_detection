@@ -1,0 +1,52 @@
+{
+  "mode": "predict",
+  "model": "vit_base_patch16_224.augreg2_in21k_ft_in1k",
+  "norm": "imagenet",
+  "split": "A",
+  "subset": "A",
+  "test_sets": {
+    "clean": "A",
+    "blur_s0.5": "A/D",
+    "blur_s1.0": "A/D",
+    "blur_s1.5": "A/D",
+    "jpeg_q50": "A/D",
+    "jpeg_q70": "A/D",
+    "jpeg_q90": "A/D",
+    "othergen_a": "A/D",
+    "othergen_b": "A/D"
+  },
+  "plan": {
+    "raw": "predict",
+    "aug": "predict",
+    "res": "predict",
+    "fft": "predict"
+  },
+  "max_epochs": 5,
+  "prep": {
+    "raw": "-",
+    "aug": "-",
+    "res": {
+      "split": "D-cli",
+      "blur_s0.5": "D-cli",
+      "blur_s1.0": "D-cli",
+      "blur_s1.5": "D-cli",
+      "jpeg_q50": "D-cli",
+      "jpeg_q70": "D-cli",
+      "jpeg_q90": "D-cli",
+      "othergen_a": "D-cli",
+      "othergen_b": "D-cli"
+    },
+    "fft": {
+      "split": "D-cli",
+      "blur_s0.5": "D-cli",
+      "blur_s1.0": "D-cli",
+      "blur_s1.5": "D-cli",
+      "jpeg_q50": "D-cli",
+      "jpeg_q70": "D-cli",
+      "jpeg_q90": "D-cli",
+      "othergen_a": "D-cli",
+      "othergen_b": "D-cli"
+    }
+  },
+  "elapsed_h": 0.54
+}

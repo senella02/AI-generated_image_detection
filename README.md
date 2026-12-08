@@ -68,10 +68,11 @@ X_train, y_train = d["X_train"], d["y_train"]
 
 ## Results format
 
-`results/<exp>__<testset>.csv` with columns `idx, y_true, y_score`
+Prediction files are named `<exp>__<testset>.csv` and have columns `idx, y_true, y_score`
 (`y_score` = probability of FAKE, `idx` = row index in that test file).
+See the [results README](results/README.md) for file locations and the SVM summary.
 
-- `<exp>`: `svm_fft`, `svm_res`, `resnet50`, `vit_b16`, `clip_zs`
+- `<exp>`: `svm_fft`, `svm_res`, `svm_fft_aug`, `svm_res_aug`, `resnet50`, `vit_b16`, `clip_zs`
 - `<testset>`: `clean`, `jpeg_q90`, `jpeg_q70`, `jpeg_q50`, `blur_s0.5`, `blur_s1.0`, `blur_s1.5`, `othergen_a`, `othergen_b`
 
 ## Training protocol (ResNet-50 and ViT-B/16)

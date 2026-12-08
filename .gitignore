@@ -15,3 +15,6 @@ models/*
 
 # Local virtualenv
 .venv/
+
+# Rebuilt by baseline/svm_baseline.py
+baseline/cache/
